@@ -1,3 +1,44 @@
+[简体中文](README.zh-CN.md) · [Product tour](https://yuxuan6426.github.io/veriharness/?lang=en) · [Source lookup](docs/agent.en.md) · [Agent](AGENTS.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-en-dark.svg">
+  <img src="docs/reuse/cover-en-light.svg" width="100%" alt="Check conflicting answers and shared claims · 0.74 + (0.84 − 0.70)">
+</picture>
+
+# Verify one report from three agent answers
+
+Three agents cite different revenue figures and repeat one mistake. Check their sources, keep unresolved fields open and leave a record of each edit.
+
+Independently maintained from [Google Research’s VeriHarness](https://github.com/google-research/veriharness/commit/0f10db9818920f8d79641b23d9311c4877f67702). This edition adds a [deterministic exercise](examples/fy2025/README.md) based on the [paper’s](https://arxiv.org/abs/2610.00972) FY2025 illustration. It also changes score recovery and JSON output. The original research and full setup follow below.
+
+## Check one shared mistake
+
+Run at the root with Python 3.10+ and the standard library.
+
+1. Use `python -m examples.report_review --case document --file finish.json` to choose the base. Which field still lacks evidence?
+2. Add the [metadata](examples/fy2025/workspace/FY2025_FINAL.metadata.json). Run `python -m examples.report_review --case both --file repair.json` to find the edit and the source line behind it.
+3. Retrieve just the revision with `python -m examples.report_review --case both --file report.json`. The label changed while the amount stayed at 120 million. No exchange rate was applied.
+
+For another task, record [disagreements](harness/prompts/LEDGER_ELIM.md) separately from [shared claims](harness/prompts/LEDGER_FALS.md). [Download a blank review sheet](https://yuxuan6426.github.io/veriharness/?lang=en#records).
+
+> **Check cost before full grading.** A legacy checkpoint without input fingerprints, or a changed base, delivery or trace, can trigger fresh paid grading. When external graders, benchmark inputs or judge settings change, check cost before using `--redo`. To preview selection scores on existing data, run `python -m harness.score CELL --select-only --no-write --json` with your existing cell directory in place of CELL.
+
+## Ask an agent
+
+> Use a checkout of https://github.com/yuxuan6426/veriharness. Read AGENTS.md, preserve local changes and run `python scripts/reuse.py show start` at the root. Compare the attempts. Separate conflicts from shared claims. Name a source to check for each and withhold the answer. Cite the command and source lines. Identify anything unverified. Use the bundled examples only. Keep model runtimes, containers and external graders idle.
+
+Local lookup requires Python 3.10+ and works offline.
+
+```sh
+python scripts/reuse.py list
+python scripts/reuse.py show start
+python -m examples.report_review --case none
+```
+
+Before checking sources, both fields remain unresolved. [Inspect source](https://github.com/yuxuan6426/veriharness/blob/main/examples/report_review.py#L83)
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [Tasks and checks](docs/agent.en.md)
+
 <p align="center">
   <img src="docs/wordmark.svg" alt="VeriHarness" width="440">
 </p>

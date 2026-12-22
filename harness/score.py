@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 The VeriHarness Authors.
+# Modified in yuxuan6426/veriharness for reliable resumption and JSON output.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -30,19 +31,23 @@ difference. Tasks the harness did not finish are listed, not dropped silently.
 
 Grading runs in processes, not threads: several graders compare workbooks in-process
 and a thread pool is serialised by the GIL. Every graded task is appended to
-scores.partial.jsonl as it completes, and a rerun resumes from it.
+scores.partial.jsonl as it completes. Only rows with matching local input signatures
+can be resumed. Older unsigned rows require fresh grading. Use --redo after changing
+the external grader, benchmark inputs or judge configuration.
 """
 
 import argparse
 from concurrent.futures import as_completed
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stdout
 import json
 from pathlib import Path
 import random
 import sys
 
 from harness import config
+from harness import score_cache
 from harness.driver import base_of
 from harness.driver import read_json
 from harness.grade import grade_deliverables
@@ -58,7 +63,7 @@ def bootstrap_ci(xs, iters=10000, alpha=0.05, seed=0):
 
 def _safe_grade(bench: str, key: str, deliverables: Path, **kw) -> dict:
   try:
-    return grade_deliverables(bench, key, deliverables, **kw)
+    return score_cache.checked_grade(grade_deliverables(bench, key, deliverables, **kw))
   except Exception as e:  # noqa: BLE001  a grader that dies must not kill the cell
     return {"score": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
 
@@ -91,7 +96,15 @@ def _grade_task(job):
 def _run_batch(grade_batch, batch: int, b):
   side, items = b
   try:
-    return side, grade_batch(items, workers=batch)
+    raw = grade_batch(items, workers=batch)
+    if not isinstance(raw, dict):
+      raw = {}
+    return side, {
+        k: score_cache.checked_grade(raw[k]) if k in raw else {
+            "score": None, "error": "batch result omitted this task"
+        }
+        for k, _, _ in items
+    }
   except Exception as e:  # noqa: BLE001
     return side, {
         k: {"score": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}
@@ -223,6 +236,8 @@ def summarize(cell: Path, rows: dict, unfinished: list) -> dict:
       "cell": cell.name,
       "n_scored": len(scored),
       "n_unfinished": len(unfinished),
+      "n_unscored": len(rows) - len(scored),
+      "n_with_diagnostics": sum(bool(r.get("error")) for r in rows.values()),
   }
   if not scored:
     return out
@@ -301,8 +316,27 @@ def main(argv=None) -> int:
   ap.add_argument(
       "--json", action="store_true", help="print the summary as JSON"
   )
+  ap.add_argument(
+      "--no-write", action="store_true",
+      help="preview --select-only without replacing scores.json",
+  )
   args = ap.parse_args(argv)
+  if args.no_write and not args.select_only:
+    ap.error("--no-write requires --select-only")
 
+  if args.workers < 1 or args.batch < 1:
+    ap.error("--workers and --batch must be positive")
+  # Keep the public --json channel parseable, including batch and health reports.
+  with redirect_stdout(sys.stderr if args.json else sys.stdout):
+    result = _score(args)
+  if isinstance(result, int):
+    return result
+  if args.json:
+    print(json.dumps(result, allow_nan=False))
+  return 0
+
+
+def _score(args):
   cell = Path(args.cell).resolve()
   bench, pool = cell.name.rsplit("_", 1)
   meta = json.loads((config.DATA / bench / pool / "meta.json").read_text())
@@ -320,7 +354,7 @@ def main(argv=None) -> int:
     pool_scores = {
         r: v["score"]
         for r, v in meta[ws.name]["rollouts"].items()
-        if v["score"] is not None
+        if isinstance(v, dict) and score_cache.valid_score(v.get("score"))
     }
     finish = read_json(ws / "finish.json")
     if not pool_scores:
@@ -329,7 +363,7 @@ def main(argv=None) -> int:
     # A base whose archived score is missing (its own grading failed upstream) is still a
     # delivered bundle: keep the task and let the fresh grading of the base stand in for the
     # selection score. Only a task without a record at all is unfinished.
-    if finish is None or (
+    if not isinstance(finish, dict) or (
         base_of(finish) != "none"
         and not (ws / "rollouts" / base_of(finish)).is_dir()
     ):
@@ -339,7 +373,7 @@ def main(argv=None) -> int:
         ws,
         base_of(finish),
         pool_scores,
-        finish.get("repair") or {},
+        finish["repair"] if isinstance(finish.get("repair"), dict) else {},
     )
 
   rows = {}
@@ -357,26 +391,20 @@ def main(argv=None) -> int:
         rows[k] = _row(base, pool_scores, delivery, {}, {})
     n_unchanged = len(rows)
     partial = cell / "scores.partial.jsonl"
+    inputs = {
+        k: score_cache.signature(ws, base, delivery)
+        for k, (ws, base, _, delivery) in tasks.items() if k not in rows
+    }
     if partial.exists() and not args.redo:
-      for line in partial.read_text().splitlines():
-        try:
-          rec = json.loads(line)
-        except (
-            json.JSONDecodeError
-        ):  # a line half-written when the last run died
+      for key, old in score_cache.resume(partial, inputs).items():
+        _, base, pool_scores, delivery = tasks[key]
+        if old.get("base") != base or old.get("delivery_valid") != bool(delivery.get("valid")):
           continue
-        if rec["key"] in tasks and rec["key"] not in rows:
-          # Re-derive the row from the stored gradings, so the scoring rules apply
-          # uniformly to resumed and fresh rows alike.
-          _, base, pool_scores, delivery = tasks[rec["key"]]
-          old = rec["row"]
-          rows[rec["key"]] = _row(
-              base,
-              pool_scores,
-              delivery,
-              {"score": old.get("base_regraded"), "error": None},
-              {"score": old.get("out_graded"), "error": old.get("error")},
-          )
+        rows[key] = _row(
+            base, pool_scores, delivery,
+            {"score": old["base_regraded"], "error": None},
+            {"score": old["out_graded"], "error": old.get("error")},
+        )
       print(
           f"resuming: {len(rows) - n_unchanged} tasks already graded",
           flush=True,
@@ -399,40 +427,41 @@ def main(argv=None) -> int:
         yield from _grade_batched(bench, jobs, args.batch, args.workers)
         return
       with ProcessPoolExecutor(max_workers=args.workers) as ex:
-        for fut in as_completed([ex.submit(_grade_task, j) for j in jobs]):
+        pending = {ex.submit(_grade_task, job): Path(job[1]).name for job in jobs}
+        for fut in as_completed(pending):
           try:
             yield fut.result()
           except Exception as e:  # noqa: BLE001
-            print(
-                f"!! grading failed: {type(e).__name__}: {str(e)[:200]}",
-                flush=True,
-            )
+            message = f"grading failed: {type(e).__name__}: {str(e)[:200]}"
+            print(f"!! {pending[fut]}: {message}", flush=True)
+            missing = {"score": None, "error": message}
+            yield pending[fut], missing, missing
 
     for key, g_base, g_out in results():
       _, base, pool_scores, delivery = tasks[key]
       rows[key] = row = _row(base, pool_scores, delivery, g_base, g_out)
-      with partial.open("a") as fh:
-        fh.write(json.dumps({"key": key, "row": row}, default=str) + "\n")
+      score_cache.append(partial, key, row, inputs[key])
       print(
           f"{key[:44]:44s} select {row['select']} regraded {row['base_regraded']} "
           f"out {row['out_graded']} final {row['final']}",
           flush=True,
       )
 
+  unfinished.extend(sorted(tasks.keys() - rows.keys()))
   summary = summarize(cell, rows, unfinished)
-  (cell / "scores.json").write_text(
-      json.dumps(
-          {"summary": summary, "tasks": rows, "unfinished": unfinished},
-          indent=1,
-          default=str,
-      )
-  )
-  if args.json:
-    print(json.dumps(summary))
-    return 0
+  if not args.no_write:
+    (cell / "scores.json").write_text(
+        json.dumps(
+            {"summary": summary, "tasks": rows, "unfinished": unfinished},
+            indent=1,
+            default=str,
+        )
+    )
   health = grader_health(rows)
   if health:
     print("\n" + health, flush=True)
+  if args.json:
+    return summary
   print(
       f"\n{cell.name}: {summary['n_scored']} scored, {summary['n_unfinished']} unfinished"
   )

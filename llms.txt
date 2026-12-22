@@ -1,0 +1,15 @@
+# veriharness
+
+> Three agents cite different revenue figures and repeat one mistake. Check their sources, keep unresolved fields open and leave a record of each edit.
+
+- [Repository](https://github.com/yuxuan6426/veriharness)
+- [中英文任务指南](https://yuxuan6426.github.io/veriharness/)
+- [English guide](https://yuxuan6426.github.io/veriharness/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/veriharness/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/veriharness/agent.json)
+- [Extended context](https://yuxuan6426.github.io/veriharness/llms-full.txt)
+
+三份回答引用了两个不同的数字，却写了相同的币种。在这个虚构的年报案例里，查阅定稿和元数据，决定用哪份回答做底稿、改哪一处、留下哪些证据。
+
+Python 3.10+ · python scripts/reuse.py list · python scripts/reuse.py show start
+只用随仓样例，不启动模型、容器或外部评分器。 Use the bundled examples only. Keep model runtimes, containers and external graders idle.

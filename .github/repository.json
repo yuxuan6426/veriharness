@@ -1,0 +1,16 @@
+{
+  "repository": "yuxuan6426/veriharness",
+  "homepage": "https://yuxuan6426.github.io/veriharness/",
+  "description": "Review competing agent outputs against primary sources. Independent VeriHarness edition with a bilingual evidence exercise and resumable scoring.",
+  "topics": [
+    "agent-evaluation",
+    "ai-agents",
+    "reproducible-research",
+    "verification",
+    "veriharness",
+    "llm-evaluation",
+    "evidence",
+    "python",
+    "reproducibility"
+  ]
+}
