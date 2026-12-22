@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' data:; script-src 'self'; style-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从三份回答中核出一份可交付的报告</title>
+<meta name="description" content="三份回答引用了两个不同的数字，却写了相同的币种。在这个虚构的年报案例里，查阅定稿和元数据，决定用哪份回答做底稿、改哪一处、留下哪些证据。">
+<link rel="stylesheet" href="styles.css">
+<script src="course.js" defer></script>
+<script src="entries.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#story"><span lang="zh-CN" class="zh">跳到正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="mast"><nav class="shell">
+<a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M3 4h12v12H3zm0 15h12v12H3zm16-15h12v12H19z" stroke="currentColor" stroke-width="2"/><path d="m19 25 4 4 8-10" stroke="var(--accent)" stroke-width="3"/></svg><span>VeriHarness</span></a>
+<div class="links"><a href="#evidence"><span lang="zh-CN" class="zh">查证据</span><span lang="en" class="en">Evidence</span></a><a href="#records"><span lang="zh-CN" class="zh">取记录</span><span lang="en" class="en">Records</span></a><a href="#score"><span lang="zh-CN" class="zh">试算分</span><span lang="en" class="en">Scoring</span></a><a href="#find"><span lang="zh-CN" class="zh">查源码</span><span lang="en" class="en">Source</span></a></div>
+<div class="switches"><a href="https://github.com/yuxuan6426/veriharness" aria-label="GitHub">GitHub ↗</a>
+<button id="language" data-i18n="switch" aria-label="Switch language / 切换语言">EN</button>
+<button id="theme" data-i18n="theme" aria-label="Switch theme / 切换配色">深色</button></div>
+</nav></header>
+<main id="story">
+<section class="shell split breath vh-intro">
+ <div>
+  <span class="eyebrow"><span lang="zh-CN" class="zh">智能体交付复核 · 年报练习</span><span lang="en" class="en">Agent review · Annual report exercise</span></span>
+  <h1><span class="zh" lang="zh-CN">三份回答都写美元，<br>能直接交吗？</span><span class="en" lang="en">Three agents agree on dollars. Are they right?</span></h1>
+  <p class="lede"><span lang="zh-CN" class="zh">VeriHarness 让同一个模型对照原件，复核自己交出的几份回答。现在由你来选底稿，找出连多数表决也会漏掉的错误。</span><span lang="en" class="en">VeriHarness sends the same model back to the sources to check its attempts. Try the reviewer’s job. Pick a starting point and catch the error a majority vote would miss.</span></p>
+  <div class="actions"><a class="cta primary" href="#evidence"><span lang="zh-CN" class="zh">查两份原件</span><span lang="en" class="en">Check the sources</span> ↓</a><button class="textlink" data-prompt="start"><span lang="zh-CN" class="zh">让 AI 陪我复核</span><span lang="en" class="en">Copy a review prompt</span></button></div>
+  <p class="smallprint"><span lang="zh-CN" class="zh">虚构的 2025 财年案例。无需账号，页面不调用模型。</span><span lang="en" class="en">Fictional FY2025 data. No account or model call needed.</span></p>
+ </div>
+ <figure class="vh-case cross">
+  <div class="line"><b>FY 2025</b><span><span lang="zh-CN" class="zh">收入 · 单位为百万</span><span lang="en" class="en">Revenue in millions</span></span></div>
+  <table>
+   <caption><span lang="zh-CN" class="zh">三份回答引用了哪个版本？</span><span lang="en" class="en">Which version did each answer cite?</span></caption>
+   <thead><tr><th><span lang="zh-CN" class="zh">回答</span><span lang="en" class="en">ID</span></th><th><span lang="zh-CN" class="zh">版本</span><span lang="en" class="en">Source</span></th><th><span lang="zh-CN" class="zh">金额</span><span lang="en" class="en">Amount</span></th><th><span lang="zh-CN" class="zh">币种</span><span lang="en" class="en">Unit</span></th></tr></thead>
+   <tbody id="vh-submissions"></tbody>
+  </table>
+  <figcaption><span><b>2 / 3</b><span lang="zh-CN" class="zh">引用了草稿</span><span lang="en" class="en">cite a draft</span></span><span><b>3 / 3</b><span lang="zh-CN" class="zh">都写了美元</span><span lang="en" class="en">say USD</span></span></figcaption>
+ </figure>
+</section>
+<section class="tint" id="evidence">
+ <div class="shell breath">
+  <div class="end-title">
+   <div><span class="eyebrow">01 · <span lang="zh-CN" class="zh">复核台</span><span lang="en" class="en">Evidence desk</span></span>
+   <h2><span lang="zh-CN" class="zh">哪一份能证明金额？哪一份能证明币种？</span><span lang="en" class="en">Which file settles the amount? Which settles the currency?</span></h2></div>
+   <p><span lang="zh-CN" class="zh">任务要求按定稿的币种写出收入。任选一份原件先看，观察能填进报告的字段。再点一次可以撤回这份证据。</span><span lang="en" class="en">Report revenue in the final document’s currency. Open either source to see what you can fill in. Click again to withdraw that evidence.</span></p>
+  </div>
+  <div class="vh-desk">
+   <div id="vh-choice">
+    <article>
+     <button id="vh-doc" aria-controls="vh-doc-preview" aria-pressed="false"><span><span lang="zh-CN" class="zh">年报定稿</span><span lang="en" class="en">Final report</span></span><span id="vh-doc-action"></span></button>
+     <div id="vh-doc-preview" hidden>
+      <pre>3   Status: final
+4   Revenue (millions): 120</pre>
+      <a href="https://github.com/yuxuan6426/veriharness/blob/main/examples/fy2025/workspace/FY2025_FINAL.md#L3-L4">FY2025_FINAL.md ↗</a>
+     </div>
+    </article>
+    <article>
+     <button id="vh-unit" aria-controls="vh-unit-preview" aria-pressed="false"><span><span lang="zh-CN" class="zh">定稿元数据</span><span lang="en" class="en">Report metadata</span></span><span id="vh-unit-action"></span></button>
+     <div id="vh-unit-preview" hidden>
+      <pre>2   "source": "FY2025_FINAL.md",
+3   "currency": "EUR",
+4   "scale": "millions"</pre>
+      <a href="https://github.com/yuxuan6426/veriharness/blob/main/examples/fy2025/workspace/FY2025_FINAL.metadata.json#L2-L4">FY2025_FINAL.metadata.json ↗</a>
+     </div>
+    </article>
+    <p class="smallprint"><span lang="zh-CN" class="zh">对照</span><span lang="en" class="en">Compare with</span> <a href="https://github.com/yuxuan6426/veriharness/blob/main/examples/fy2025/workspace/FY2025_DRAFT.md#L3-L4"><span lang="zh-CN" class="zh">草稿中的 1 亿</span><span lang="en" class="en">the draft’s 100 million</span> ↗</a></p>
+   </div>
+   <div class="vh-note cross">
+    <div aria-live="polite" aria-atomic="true">
+     <div class="line"><b><span lang="zh-CN" class="zh">待交报告</span><span lang="en" class="en">Report under review</span></b><span id="vh-count"></span></div>
+     <dl><div><dt><span lang="zh-CN" class="zh">金额（百万）</span><span lang="en" class="en">Amount (millions)</span></dt><dd id="vh-amount"></dd></div><div><dt><span lang="zh-CN" class="zh">币种</span><span lang="en" class="en">Currency</span></dt><dd id="vh-currency"></dd></div><div><dt><span lang="zh-CN" class="zh">底稿</span><span lang="en" class="en">Base</span></dt><dd id="vh-base"></dd></div></dl>
+     <h3 id="vh-verdict"></h3>
+     <p id="vh-reason"></p>
+    </div>
+    <div class="actions"><a href="#records" id="vh-next" class="cta primary"></a><button id="vh-share" class="textlink"><span lang="zh-CN" class="zh">复制当前进度链接</span><span lang="en" class="en">Copy progress link</span></button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="records" class="shell breath">
+ <div class="end-title">
+  <div><span class="eyebrow">02 · <span lang="zh-CN" class="zh">证据交接</span><span lang="en" class="en">Handoff</span></span><h2><span lang="zh-CN" class="zh">交给下一位复核人</span><span lang="en" class="en">Pass the record to the next reviewer</span></h2></div>
+  <p><span lang="zh-CN" class="zh">选择记录，在仓库根目录用 Python 3.10 或更高版本运行下方命令。证据不足时先传待查项，补齐后再取修订稿。</span><span lang="en" class="en">Select a record. Run its command at the repository root with Python 3.10 or later. Pass on open questions, then retrieve the revision after checking both sources.</span></p>
+ </div>
+ <div class="vh-files">
+  <div><div id="vh-menu"></div><p class="smallprint" id="vh-lock"></p><a href="#evidence">↑ <span lang="zh-CN" class="zh">切换证据</span><span lang="en" class="en">Change evidence</span></a></div>
+  <div class="vh-detail">
+   <h3 id="vh-file-title"></h3><p id="vh-description"></p>
+   <pre id="vh-preview" tabindex="0" data-label="所选记录原文|Selected JSON record"></pre>
+   <div class="line"><button class="cta primary" id="vh-download"></button><button id="vh-copy" class="textlink"><span lang="zh-CN" class="zh">复制本地命令</span><span lang="en" class="en">Copy local command</span></button></div>
+   <code id="vh-run"></code>
+  </div>
+ </div>
+ <div class="vh-reuse">
+  <div><h3><span lang="zh-CN" class="zh">换成你自己的任务</span><span lang="en" class="en">Apply the method to another task</span></h3>
+   <p><span lang="zh-CN" class="zh">例如核对三份实验报告，把结果差异和共同采用的单位分开查。每个判断写清原件、行号和仍缺的资料。空白核对单可以直接放进项目。</span><span lang="en" class="en">For three lab reports, check differing results separately from a unit they all use. Record the source, line and gaps behind each decision. Put the Markdown review sheet in your project.</span></p></div>
+  <div><button class="cta" id="vh-sheet"><span lang="zh-CN" class="zh">下载空白核对单</span><span lang="en" class="en">Get blank checklist</span> · MD</button><a href="https://github.com/yuxuan6426/veriharness/tree/main/examples/fy2025"><span lang="zh-CN" class="zh">查看练习目录</span><span lang="en" class="en">Exercise files</span> ↗</a><a href="https://arxiv.org/abs/2610.00972"><span lang="zh-CN" class="zh">阅读原论文</span><span lang="en" class="en">Read the paper</span> ↗</a></div>
+ </div>
+</section>
+<section class="tint" id="score">
+ <div class="shell breath split">
+  <div><span class="eyebrow">03 · <span lang="zh-CN" class="zh">配对计分</span><span lang="en" class="en">Paired scoring</span></span>
+   <h2><span lang="zh-CN" class="zh">这次修订值多少分？</span><span lang="en" class="en">How much did the edit help?</span></h2>
+   <p class="lede"><span lang="zh-CN" class="zh">评分器在不同批次下可能打出不同分数。将底稿和修订稿放在同一批次复评，把两者的差加回底稿的存档分。</span><span lang="en" class="en">Grading can drift between runs. Regrade the base and the revision together. Add their difference to the base’s archived score.</span></p>
+   <p><span lang="zh-CN" class="zh">试着把两个复评分调成相同的值。这里演示三项分数齐全且文件有效、有改动的情形。数字仅供试算，与论文成绩无关。</span><span lang="en" class="en">Set both fresh grades to the same value. This example assumes valid, changed files with all three scores available. The numbers are illustrative and independent of the paper’s results.</span></p>
+   <button class="textlink" data-task="paired"><span lang="zh-CN" class="zh">查看完整计分规则</span><span lang="en" class="en">Find the scoring rule</span> ↓</button>
+  </div>
+  <div class="vh-calculator cross">
+   <div class="line"><label for="g-archived"><span lang="zh-CN" class="zh">存档选择分</span><span lang="en" class="en">Archived selection</span></label><output id="o-archived" for="g-archived"></output></div><input id="g-archived" type="range" min="0" max="100" value="74">
+   <div class="line"><label for="g-base"><span lang="zh-CN" class="zh">底稿复评分</span><span lang="en" class="en">Base regrade</span></label><output id="o-base" for="g-base"></output></div><input id="g-base" type="range" min="0" max="100" value="70">
+   <div class="line"><label for="g-out"><span lang="zh-CN" class="zh">修订稿复评分</span><span lang="en" class="en">Revision regrade</span></label><output id="o-out" for="g-out"></output></div><input id="g-out" type="range" min="0" max="100" value="84">
+   <div class="line vh-result"><span id="vh-formula"></span><output id="vh-score" for="g-archived g-base g-out"></output></div>
+   <p id="vh-score-note"></p><code id="vh-score-cmd"></code>
+   <div class="line"><button id="vh-score-copy"><span lang="zh-CN" class="zh">复制试算命令</span><span lang="en" class="en">Copy calculation</span></button><button id="vh-reset" class="textlink"><span lang="zh-CN" class="zh">恢复示例值</span><span lang="en" class="en">Restore defaults</span></button></div>
+  </div>
+ </div>
+</section>
+
+<section id="find" class="lab shell">
+<div class="end-title">
+<div><span class="eyebrow"><span lang="zh-CN" class="zh">带走这个例子</span><span lang="en" class="en">Take it with you</span></span>
+<h2 id="heading"></h2></div><p id="introSearch"></p>
+</div>
+<div class="workspace">
+ <div class="sources">
+  <div class="line"><label for="lookup"><span lang="zh-CN" class="zh">查找任务</span><span lang="en" class="en">Find a task</span></label><output id="hits" aria-live="polite"></output></div>
+  <input id="lookup" type="search" autocomplete="off" spellcheck="false">
+  <div id="items"></div>
+ </div>
+ <div class="details">
+  <div id="selection" aria-live="polite"></div>
+  <div class="methods" id="methods"></div>
+  <p id="note"></p>
+  <div class="actions"><a id="visit"></a><button class="cta primary" id="prompt-copy"><span lang="zh-CN" class="zh">复制给 AI 助手</span><span lang="en" class="en">Copy for an assistant</span></button></div>
+  <details id="instructions"><summary><span lang="zh-CN" class="zh">查看提示词和本地命令</span><span lang="en" class="en">See the prompt and local command</span></summary>
+    <p id="prompt"></p>
+    <div class="line"><strong id="runtime"></strong><button id="copy"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+    <code id="example"></code>
+  </details>
+  <span id="confirmation" role="status"></span>
+ </div>
+</div>
+</section>
+<section class="references shell" id="use">
+  <div><h3 id="source-title"></h3><p id="source"></p><p id="limits"></p></div>
+  <div><h3><span lang="zh-CN" class="zh">继续使用</span><span lang="en" class="en">Explore further</span></h3><a id="docs"></a><a id="maintain"></a>
+  <details><summary><span lang="zh-CN" class="zh">机器可读文件</span><span lang="en" class="en">Machine-readable files</span></summary><div id="assets"></div></details></div>
+</section>
+</main>
+<footer class="shell"><span id="rights"></span><a href="#top"><span lang="zh-CN" class="zh">回到顶部</span><span lang="en" class="en">Back to top</span> ↑</a></footer>
+<div id="notice" role="status" hidden></div>
+<noscript><p>互动示例需要 JavaScript。<a href="https://github.com/yuxuan6426/veriharness">README</a></p></noscript>
+</body></html>

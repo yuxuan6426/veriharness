@@ -1,0 +1,84 @@
+# veriharness
+
+> Three agents cite different revenue figures and repeat one mistake. Check their sources, keep unresolved fields open and leave a record of each edit.
+
+- [Repository](https://github.com/yuxuan6426/veriharness)
+- [中英文任务指南](https://yuxuan6426.github.io/veriharness/)
+- [English guide](https://yuxuan6426.github.io/veriharness/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/veriharness/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/veriharness/agent.json)
+- [Extended context](https://yuxuan6426.github.io/veriharness/llms-full.txt)
+
+三份回答引用了两个不同的数字，却写了相同的币种。在这个虚构的年报案例里，查阅定稿和元数据，决定用哪份回答做底稿、改哪一处、留下哪些证据。
+
+Python 3.10+ · python scripts/reuse.py list · python scripts/reuse.py show start
+只用随仓样例，不启动模型、容器或外部评分器。 Use the bundled examples only. Keep model runtimes, containers and external graders idle.
+
+## start · 三份回答中，什么值得先查？ / What should we check first?
+
+[examples/report_review.py](https://github.com/yuxuan6426/veriharness/blob/main/examples/report_review.py#L83)
+python scripts/reuse.py show start
+两份回答用草稿，一份用定稿。三份回答写了同一币种。 Two answers use a draft. One cites the final version. They all name the same currency.
+没有查看原件时，金额与币种都留作待查。 Before checking sources, both fields remain unresolved.
+
+## version · 两票对一票，该用哪个金额？ / Which amount survives the version check?
+
+[examples/fy2025/workspace/FY2025_FINAL.md](https://github.com/yuxuan6426/veriharness/blob/main/examples/fy2025/workspace/FY2025_FINAL.md#L4)
+python scripts/reuse.py show version
+任务要求定稿中的收入。先对照文件名与状态，再取数值。 The task asks for revenue from the final version. Match the filename and status before taking the figure.
+r03 引用定稿，金额为 120 百万，币种还没有证据。 r03 matches the final figure of 120 million. Currency remains unverified.
+
+## label · 三份都写美元，怎样独立核实？ / How do we test an agreed currency?
+
+[examples/fy2025/workspace/FY2025_FINAL.metadata.json](https://github.com/yuxuan6426/veriharness/blob/main/examples/fy2025/workspace/FY2025_FINAL.metadata.json#L3)
+python scripts/reuse.py show label
+元数据里的 source 将币种与指定定稿关联。 The source field ties the currency to one named document.
+已知定稿以百万欧元计。未读正文时金额待查。 The final report uses millions of euros. Its amount still needs the document.
+
+## disagree · 怎样记录没有定论的分歧？ / How do I log an unresolved dispute?
+
+[harness/prompts/LEDGER_ELIM.md](https://github.com/yuxuan6426/veriharness/blob/main/harness/prompts/LEDGER_ELIM.md#L1)
+python scripts/reuse.py show disagree
+记录问题、核对内容、发现与判断。 Keep the question, check, finding and verdict together.
+没有定稿，就不能裁定哪一个金额正确。 The missing final document prevents a verdict.
+
+## assumption · 何时能否定一致的说法？ / When can I reject a shared claim?
+
+[harness/prompts/LEDGER_FALS.md](https://github.com/yuxuan6426/veriharness/blob/main/harness/prompts/LEDGER_FALS.md#L1)
+python scripts/reuse.py show assumption
+用 tried、found 和 because 记录核验过程。 Record the attempted check, its finding and the reason for the decision.
+从 untested 变为 false，需要能显示矛盾的原始记录。 A direct contradiction is required to move from untested to false.
+
+## open · 如何交接仍待核实的字段？ / How do I hand over an open item?
+
+[harness/prompts/ADJUDICATE.md](https://github.com/yuxuan6426/veriharness/blob/main/harness/prompts/ADJUDICATE.md#L38)
+python scripts/reuse.py show open
+finish.json 同时保留选中的底稿、计划改动和待查项。 finish.json keeps the base, proposed edits and open questions.
+只有定稿时不改币种，在 open 留下待查项。 With only the final document, leave currency open and unchanged.
+
+## delivery · 如何检查修订稿的文件和内容？ / How do we verify the delivered file?
+
+[harness/driver.py](https://github.com/yuxuan6426/veriharness/blob/main/harness/driver.py#L428)
+python scripts/reuse.py show delivery
+文件完整性与字段正确性需要分别验证。 File completeness and factual accuracy need separate checks.
+在教学示例中仅改 report.json 的币种，金额不变。 Only the currency in report.json changes in this example. The amount stays the same.
+
+## paired · 复评分不同，怎样算修订后的分数？ / How do paired grades affect the final score?
+
+[harness/score.py](https://github.com/yuxuan6426/veriharness/blob/main/harness/score.py#L173)
+python scripts/reuse.py show paired
+对有效且有改动的交付物，在存档选择分上加同批复评的差值。 For a changed, valid delivery, add the paired difference to the archived selection score.
+0.74 加上 0.84 与 0.70 的差，得到 0.88。 0.74 plus the difference between 0.84 and 0.70 gives 0.88.
+
+## resume · 中断后哪些分数还能复用？ / Which grades can be resumed?
+
+[harness/score_cache.py](https://github.com/yuxuan6426/veriharness/blob/main/harness/score_cache.py#L23)
+python scripts/reuse.py show resume
+按底稿、交付状态、文件内容和轨迹识别输入，重算汇总。 Inputs include the base, delivery validity, artifact contents and trace. The summary is recalculated.
+无输入指纹的旧行可能导致重评。只读查看历史选择分用 --select-only --no-write --json。 Legacy rows can trigger fresh grading. Preview archived selection with --select-only --no-write --json.
+
+本仓独立维护。练习改编自张等人 VeriHarness 方法图中的 FY2025 案例。三份回答、原件和复核脚本均为教学用例。 This independently maintained edition adapts the FY2025 illustration in the method figure by Zhang et al. The files, answers and review script are synthetic teaching material.
+
+页面复放本地脚本的输出，不运行模型。真实评测需要单独准备数据、运行环境和评分器，可能产生费用。 This page replays a local script. Full experiments require separate data, a model runtime and graders, and may incur costs.
+
+VeriHarness Authors · Apache-2.0 · 本仓另附教学示例 VeriHarness Authors · Apache-2.0 · Independent teaching example

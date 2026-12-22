@@ -1,0 +1,234 @@
+{
+  "rows": {
+    "r01": {
+      "year": 2025,
+      "revenue_millions": 100,
+      "currency": "USD",
+      "source": "FY2025_DRAFT.md"
+    },
+    "r02": {
+      "year": 2025,
+      "revenue_millions": 100,
+      "currency": "USD",
+      "source": "FY2025_DRAFT.md"
+    },
+    "r03": {
+      "year": 2025,
+      "revenue_millions": 120,
+      "currency": "USD",
+      "source": "FY2025_FINAL.md"
+    }
+  },
+  "cases": {
+    "none": {
+      "case": "none",
+      "synthetic": true,
+      "amount_millions": null,
+      "currency": null,
+      "base": null,
+      "unresolved": [
+        "amount",
+        "currency"
+      ],
+      "files": {
+        "ledger_elim.json": {
+          "disagreements": [
+            {
+              "question": "Which amount in millions does the final FY2025 report give?",
+              "checked": "nothing",
+              "found": "r01 = 100 (FY2025_DRAFT.md), r02 = 100 (FY2025_DRAFT.md), r03 = 120 (FY2025_FINAL.md)",
+              "verdict": "cannot tell"
+            }
+          ],
+          "notes": "Check the named version."
+        },
+        "ledger_fals.json": {
+          "challenges": [
+            {
+              "claim": "The final report uses USD.",
+              "tried": "nothing",
+              "found": "Metadata withheld.",
+              "holds": "untested",
+              "because": "Request the unit label."
+            }
+          ],
+          "notes": "Check the shared label."
+        }
+      }
+    },
+    "document": {
+      "case": "document",
+      "synthetic": true,
+      "amount_millions": 120,
+      "currency": null,
+      "base": "r03",
+      "unresolved": [
+        "currency"
+      ],
+      "files": {
+        "ledger_elim.json": {
+          "disagreements": [
+            {
+              "question": "Which amount in millions does the final FY2025 report give?",
+              "checked": "workspace/FY2025_FINAL.md#L3-L4",
+              "found": "r01 = 100 (FY2025_DRAFT.md), r02 = 100 (FY2025_DRAFT.md), r03 = 120 (FY2025_FINAL.md)",
+              "verdict": "r03 matches the final report at 120 million."
+            }
+          ],
+          "notes": "Check the named version."
+        },
+        "ledger_fals.json": {
+          "challenges": [
+            {
+              "claim": "The final report uses USD.",
+              "tried": "nothing",
+              "found": "Metadata withheld.",
+              "holds": "untested",
+              "because": "Request the unit label."
+            }
+          ],
+          "notes": "Check the shared label."
+        },
+        "finish.json": {
+          "base": "r03",
+          "work": [],
+          "open": [
+            {
+              "item": "Currency of the final report",
+              "readings": [
+                "Unverified candidate label USD",
+                "Another reporting currency"
+              ],
+              "prefer": ""
+            }
+          ],
+          "notes": "Source and amount match workspace/FY2025_FINAL.md#L3-L4."
+        }
+      }
+    },
+    "unit": {
+      "case": "unit",
+      "synthetic": true,
+      "amount_millions": null,
+      "currency": "EUR",
+      "base": null,
+      "unresolved": [
+        "amount"
+      ],
+      "files": {
+        "ledger_elim.json": {
+          "disagreements": [
+            {
+              "question": "Which amount in millions does the final FY2025 report give?",
+              "checked": "nothing",
+              "found": "r01 = 100 (FY2025_DRAFT.md), r02 = 100 (FY2025_DRAFT.md), r03 = 120 (FY2025_FINAL.md)",
+              "verdict": "cannot tell"
+            }
+          ],
+          "notes": "Check the named version."
+        },
+        "ledger_fals.json": {
+          "challenges": [
+            {
+              "claim": "The final report uses USD.",
+              "tried": "workspace/FY2025_FINAL.metadata.json#L2-L4",
+              "found": "FY2025_FINAL.md uses EUR in millions.",
+              "holds": false,
+              "because": "Use the currency of the final report."
+            }
+          ],
+          "notes": "Check the shared label."
+        }
+      }
+    },
+    "both": {
+      "case": "both",
+      "synthetic": true,
+      "amount_millions": 120,
+      "currency": "EUR",
+      "base": "r03",
+      "unresolved": [],
+      "files": {
+        "ledger_elim.json": {
+          "disagreements": [
+            {
+              "question": "Which amount in millions does the final FY2025 report give?",
+              "checked": "workspace/FY2025_FINAL.md#L3-L4",
+              "found": "r01 = 100 (FY2025_DRAFT.md), r02 = 100 (FY2025_DRAFT.md), r03 = 120 (FY2025_FINAL.md)",
+              "verdict": "r03 matches the final report at 120 million."
+            }
+          ],
+          "notes": "Check the named version."
+        },
+        "ledger_fals.json": {
+          "challenges": [
+            {
+              "claim": "The final report uses USD.",
+              "tried": "workspace/FY2025_FINAL.metadata.json#L2-L4",
+              "found": "FY2025_FINAL.md uses EUR in millions.",
+              "holds": false,
+              "because": "Use the currency of the final report."
+            }
+          ],
+          "notes": "Check the shared label."
+        },
+        "finish.json": {
+          "base": "r03",
+          "work": [
+            {
+              "what": "Currency label",
+              "to": "EUR",
+              "evidence": "workspace/FY2025_FINAL.metadata.json#L2-L4"
+            }
+          ],
+          "open": [],
+          "notes": "Source and amount match workspace/FY2025_FINAL.md#L3-L4.",
+          "repair": {
+            "written": true,
+            "valid": true,
+            "n_base": 1,
+            "n_out": 1,
+            "added": [],
+            "changed": [
+              "report.json"
+            ],
+            "restored": [],
+            "applied": true,
+            "changes": [
+              {
+                "file": "report.json",
+                "what": "Relabel USD as EUR. No conversion.",
+                "evidence": "workspace/FY2025_FINAL.metadata.json#L2-L4"
+              }
+            ]
+          }
+        },
+        "repair.json": {
+          "base": "r03",
+          "applied": true,
+          "changes": [
+            {
+              "file": "report.json",
+              "what": "Relabel USD as EUR. No conversion.",
+              "evidence": "workspace/FY2025_FINAL.metadata.json#L2-L4"
+            }
+          ],
+          "open": [],
+          "summary": "Verified EUR 120 million in FY2025_FINAL.md."
+        },
+        "report.json": {
+          "year": 2025,
+          "revenue_millions": 120,
+          "currency": "EUR",
+          "source": "FY2025_FINAL.md"
+        }
+      }
+    }
+  },
+  "grade": {
+    "select": 0.74,
+    "base_regraded": 0.7,
+    "out_graded": 0.84,
+    "final": 0.88
+  }
+}
